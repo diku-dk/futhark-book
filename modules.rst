@@ -358,6 +358,25 @@ module types to ensure rigid type checking. In C++, a template is
 type-checked when it is instantiated, whereas a parameterised module is
 type-checked when it is defined.
 
+This difference also explains why a function such as
+``def f 't (x: t) (y: t): t = x + y`` is rejected: when the function is
+checked, nothing is known about the operations available on an arbitrary
+type ``t``.  A parameterised module can instead require a module with the
+necessary arithmetic operations.  For example, the prelude's ``real``
+module type provides the numeric operations for floating-point scalars::
+
+    module arithmetic (R: real) = {
+      def f (x: R.t) (y: R.t): R.t =
+        R.(x * y + x / y)
+    }
+
+    module arithmetic_f32 = arithmetic f32
+
+The expression ``R.(...)`` brings the operator definitions from ``R`` into
+scope for that expression, while ``R.t`` names its scalar type.  Applying
+the module to ``f32`` produces a version for single-precision floats;
+``f64`` can be used in the same way.
+
 Parameterised modules, like other modules, can contain more than one
 declaration. This feature is useful for giving related functionality a
 common abstraction, for example to implement linear algebra operations
